@@ -97,19 +97,19 @@ class Settings:
             model_path=_resolve_path(
                 os.getenv(
                     "INKVISION_MODEL_PATH",
-                    "ml/artifacts/inkvision_mnist.keras",
+                    "ml/artifacts/inkvision_mnist.onnx",
                 )
             ),
             metadata_path=_resolve_path(
                 os.getenv(
                     "INKVISION_METADATA_PATH",
-                    "ml/artifacts/model_metadata.json",
+                    "ml/artifacts/model_metadata_onnx.json",
                 )
             ),
             checksum_path=_resolve_path(
                 os.getenv(
                     "INKVISION_CHECKSUM_PATH",
-                    "ml/artifacts/inkvision_mnist.sha256",
+                    "ml/artifacts/inkvision_mnist.onnx.sha256",
                 )
             ),
             report_dir=_resolve_path(

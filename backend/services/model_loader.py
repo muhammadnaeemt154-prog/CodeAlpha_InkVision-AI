@@ -60,7 +60,10 @@ class ModelLoadingService:
             if metadata.get("input_shape") != [28, 28, 1]:
                 raise ModelLoadingError("unsupported model input shape")
 
-            predictor = DigitPredictor(self.model_path)
+            try:
+                predictor = DigitPredictor(self.model_path)
+            except Exception as exc:
+                raise ModelLoadingError("model initialization failed") from exc
             model_version = str(metadata["model_file"])
             return LoadedModel(
                 predictor=predictor,

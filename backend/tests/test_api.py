@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
-from tensorflow import keras
+
 
 from backend.config import Settings
 from backend.core.exceptions import ModelLoadingError
@@ -35,8 +35,7 @@ def _exact_size_png(size: int) -> bytes:
 
 
 def _mnist_png_bytes() -> bytes:
-    (_, _), (x_test, _) = keras.datasets.mnist.load_data()
-    return _png_bytes(Image.fromarray(x_test[0]))
+    return (Path(__file__).parent / "fixtures" / "mnist_digit_7.png").read_bytes()
 
 
 def test_health_and_model_readiness(client: TestClient) -> None:
@@ -55,12 +54,12 @@ def test_model_info(client: TestClient) -> None:
     response = client.get("/api/model/info")
     assert response.status_code == 200
     body = response.json()
-    assert body["model_file"] == "inkvision_mnist.keras"
+    assert body["model_file"] == "inkvision_mnist.onnx"
     assert body["checksum_verified"] is True
     assert body["input_shape"] == [28, 28, 1]
     assert body["classes"] == list(range(10))
     metadata = json.loads(
-        Path("ml/artifacts/model_metadata.json").read_text(encoding="utf-8")
+        Path("ml/artifacts/model_metadata_onnx.json").read_text(encoding="utf-8")
     )
     assert body["checksum"] == metadata["sha256"]
     assert body["architecture"] == metadata["architecture"]
@@ -97,7 +96,7 @@ def test_actual_trained_model_prediction(client: TestClient) -> None:
     body = response.json()
     assert body["predicted_digit"] in range(10)
     assert body["confidence"] >= 0.0
-    assert body["model_version"] == "inkvision_mnist.keras"
+    assert body["model_version"] == "inkvision_mnist.onnx"
     assert body["inference_time_ms"] >= 0.0
     assert body["single_digit_only"] is True
     assert body["uncertainty"]["confidence_is_model_score"] is True
@@ -230,7 +229,7 @@ def test_class_performance(client: TestClient) -> None:
 def test_model_loading_failure_is_degraded() -> None:
     settings = Settings.from_environment()
     loader = ModelLoadingService(
-        Path("missing-model.keras"),
+        Path("missing-model.onnx"),
         settings.metadata_path,
         settings.checksum_path,
     )

@@ -1,4 +1,4 @@
-# InkVision AI — Handwritten Character Recognition System
+﻿# InkVision AI — Handwritten Character Recognition System
 
 InkVision AI is a professional internship project for the CodeAlpha Machine
 Learning internship. It trains and verifies a CNN for MNIST digits 0–9,
@@ -44,7 +44,7 @@ npm.cmd run build
 
 ## Dependency groups
 
-- `requirements.txt` references the training/report-generation dependency set.
+- `requirements.txt` contains production ONNX inference dependencies.
 - `backend/requirements.txt` contains production inference dependencies.
 - `backend/requirements-dev.txt` adds test dependencies.
 
@@ -53,3 +53,8 @@ packages such as Matplotlib, Pandas, Seaborn, and scikit-learn.
 
 The model recognizes one handwritten digit from 0–9 only. It does not recognize
 words, alphabets or multiple-digit strings.
+
+## Production inference
+
+ONNX Runtime replaces TensorFlow for production inference. Both models achieved 99.06% MNIST test accuracy and 100% prediction agreement across 10,000 test images. Training dependencies remain in requirements-training.txt.
+

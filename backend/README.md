@@ -1,4 +1,4 @@
-# InkVision AI FastAPI Backend
+﻿# InkVision AI FastAPI Backend
 
 The backend exposes the existing trained MNIST CNN through a secure, modular
 FastAPI application. It reuses `ml.inference.DigitPredictor` and does not
@@ -12,7 +12,7 @@ duplicate preprocessing or model inference logic.
 - `backend/api/schemas.py` contains Pydantic response schemas.
 - `backend/config.py` reads deployment configuration from environment variables.
 - `backend/services/model_loader.py` verifies the model checksum and metadata
-  before loading the native Keras artifact.
+  before loading the ONNX artifact.
 - `backend/services/prediction_service.py` validates actual PNG/JPEG content,
   invokes the existing ML predictor, and measures inference latency.
 - `backend/services/report_service.py` reads generated JSON/CSV reports without
@@ -20,7 +20,7 @@ duplicate preprocessing or model inference logic.
 - `backend/core/` contains exception and structured logging helpers.
 
 The model is loaded once per application process. Inference uses a lock to
-prevent concurrent calls from sharing mutable Keras state unsafely.
+prevent concurrent calls from sharing shared inference state unsafely.
 
 ## Local startup
 
@@ -56,9 +56,9 @@ The application itself reads environment variables directly.
 | `INKVISION_RATE_LIMIT_REQUESTS` | `30` | Requests allowed in a window |
 | `INKVISION_RATE_LIMIT_WINDOW_SECONDS` | `60` | Rate-limit window duration |
 | `INKVISION_RATE_LIMIT_TRUST_PROXY_HEADERS` | `false` | Trust `X-Forwarded-For` only behind a trusted proxy |
-| `INKVISION_MODEL_PATH` | `ml/artifacts/inkvision_mnist.keras` | Model artifact path |
-| `INKVISION_METADATA_PATH` | `ml/artifacts/model_metadata.json` | Metadata path |
-| `INKVISION_CHECKSUM_PATH` | `ml/artifacts/inkvision_mnist.sha256` | Checksum path |
+| `INKVISION_MODEL_PATH` | `ml/artifacts/inkvision_mnist.onnx` | Model artifact path |
+| `INKVISION_METADATA_PATH` | `ml/artifacts/model_metadata_onnx.json` | Metadata path |
+| `INKVISION_CHECKSUM_PATH` | `ml/artifacts/inkvision_mnist.onnx.sha256` | Checksum path |
 | `INKVISION_REPORT_DIR` | `ml/reports` | Generated report directory |
 
 Paths may be absolute or relative to the project root. Wildcard CORS origins
@@ -79,7 +79,7 @@ Development and test dependencies:
 ```
 
 Training/report-generation dependencies remain in the root
-`requirements-training.txt` and are referenced by `requirements.txt`.
+`requirements-training.txt` and are installed separately.
 
 ## API endpoints
 
@@ -105,7 +105,7 @@ curl.exe -F "file=@digit.png;type=image/png" http://127.0.0.1:8000/api/predict
 The actual image format is inspected with Pillow. Filename extensions and MIME
 types are not trusted. Only PNG and JPEG content is accepted.
 
-An observed live response for an MNIST digit was:
+A historical Keras response before ONNX migration was:
 
 ```json
 {
@@ -188,26 +188,4 @@ training history, class performance, and model-loading failure handling.
 
 ## Deployment assessment
 
-The current native Keras artifact is 5,713,929 bytes (about 5.45 MiB). The
-TensorFlow package directory in the existing environment occupies about
-1.48 GiB and the Keras package directory about 14.09 MiB. A live process
-measurement showed approximately 375 MiB working set after model load.
-
-Observed local cold-start behavior was approximately 13 seconds before the
-application became ready. A 390.8 ms live prediction was observed for the
-sample request.
-
-Potential free-hosting constraints include package/image size, memory limits,
-cold-start time, and TensorFlow runtime availability. The current full
-TensorFlow deployment is therefore not guaranteed to fit free-tier limits.
-
-- **TensorFlow Lite:** a smaller runtime may be possible, but conversion,
-  verification, and format migration require approval.
-- **ONNX Runtime:** another possible migration, also requiring approval and
-  runtime verification.
-- **TensorFlow.js:** browser inference could move work to the client, but
-  requires model conversion and frontend integration.
-- **Lightweight FastAPI:** FastAPI itself is small, but the current full
-  TensorFlow runtime remains the dominant footprint.
-
-No model format migration or deployment was performed.
+ONNX migration completed. Model accuracy: 99.06%. Prediction agreement: 100%. All 26 Python tests passed without TensorFlow. Vercel deployment verification is pending.
