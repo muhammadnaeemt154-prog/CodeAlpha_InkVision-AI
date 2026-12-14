@@ -1,0 +1,2 @@
+# Training and report-generation dependencies.
+-r requirements-training.txt

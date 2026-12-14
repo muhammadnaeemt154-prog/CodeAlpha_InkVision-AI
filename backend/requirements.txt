@@ -1,0 +1,8 @@
+fastapi==0.168.0
+keras==3.16.0
+numpy==2.5.5
+pillow==13.0.0
+python-multipart==0.0.34
+scipy==1.18.1
+tensorflow==2.22.0
+uvicorn==0.56.0

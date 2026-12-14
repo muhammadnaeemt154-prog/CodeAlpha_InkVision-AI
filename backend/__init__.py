@@ -1,0 +1,1 @@
+"""InkVision AI FastAPI backend."""
